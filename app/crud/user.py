@@ -52,3 +52,39 @@ def delete_user(db: Session, user_id: int) -> bool:
     db.delete(db_user)
     db.commit()
     return True
+
+
+def get_or_create_user_by_name(db: Session, name: str) -> User:
+    """
+    Busca um usuário pelo nome ou cria um novo se não existir.
+    Útil para criação automática de autores ao criar posts.
+    """
+    # Buscar usuário existente pelo nome
+    db_user = db.query(User).filter(User.name == name).first()
+
+    if db_user:
+        return db_user
+
+    # Criar novo usuário
+    # Gera email único baseado no nome
+    email_slug = name.lower().replace(" ", ".").replace("_", ".")
+    base_email = f"{email_slug}@norselengenharia.com"
+    email = base_email
+
+    # Garantir que o email seja único
+    counter = 1
+    while db.query(User).filter(User.email == email).first():
+        email = f"{email_slug}{counter}@norselengenharia.com"
+        counter += 1
+
+    # Criar usuário com senha padrão
+    db_user = User(
+        name=name,
+        email=email,
+        password_hash=get_password_hash("senha123"),  # Senha padrão
+        role="author"
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user

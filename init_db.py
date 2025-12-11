@@ -1,6 +1,10 @@
+# -*- coding: utf-8 -*-
 from app.core.database import engine
 from app.models.base import Base
-from app.models import User, Category, Tag, Post, PostTag, Comment, PostLog
+from app.models import (
+    User, Category, Tag, Post, PostTag, Comment, PostLog,
+    Servico, ServicoLog, Projeto, ProjetoLog, Cliente, ClienteLog
+)
 
 
 def init_db():

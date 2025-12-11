@@ -46,3 +46,56 @@ def delete_category(db: Session, category_id: int) -> bool:
     db.delete(db_category)
     db.commit()
     return True
+
+
+def get_category_by_name(db: Session, name: str) -> Category | None:
+    """Busca uma categoria pelo nome exato."""
+    return db.query(Category).filter(Category.name == name).first()
+
+
+def get_or_create_category_by_name(db: Session, name: str) -> Category:
+    """
+    Busca uma categoria pelo nome ou cria uma nova se não existir.
+    Útil para criação automática de categorias ao criar posts.
+    """
+    # Buscar categoria existente pelo nome
+    db_category = get_category_by_name(db, name)
+
+    if db_category:
+        return db_category
+
+    # Criar nova categoria
+    # Gera slug único baseado no nome
+    base_slug = name.lower()\
+        .replace(" ", "-")\
+        .replace("_", "-")\
+        .replace("ã", "a")\
+        .replace("õ", "o")\
+        .replace("á", "a")\
+        .replace("é", "e")\
+        .replace("í", "i")\
+        .replace("ó", "o")\
+        .replace("ú", "u")\
+        .replace("â", "a")\
+        .replace("ê", "e")\
+        .replace("ô", "o")\
+        .replace("ç", "c")
+
+    slug = base_slug
+
+    # Garantir que o slug seja único
+    counter = 1
+    while db.query(Category).filter(Category.slug == slug).first():
+        slug = f"{base_slug}-{counter}"
+        counter += 1
+
+    # Criar categoria
+    db_category = Category(
+        name=name,
+        slug=slug,
+        description=f"Categoria {name}"
+    )
+    db.add(db_category)
+    db.commit()
+    db.refresh(db_category)
+    return db_category

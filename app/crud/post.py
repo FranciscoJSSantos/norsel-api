@@ -4,6 +4,8 @@ from typing import List
 from app.models.post import Post, PostTag
 from app.models.post_log import PostLog
 from app.schemas.post import PostCreate, PostUpdate
+from app.crud.user import get_or_create_user_by_name
+from app.crud.category import get_or_create_category_by_name
 
 
 def get_post(db: Session, post_id: int) -> Post | None:
@@ -45,7 +47,20 @@ def get_posts(
 
 def create_post(db: Session, post: PostCreate, user_id: int) -> Post:
     tag_ids = post.tag_ids
-    post_data = post.model_dump(exclude={"tag_ids"})
+    post_data = post.model_dump(exclude={"tag_ids", "author", "category"})
+
+    # Resolver autor: se foi passado como string, buscar/criar
+    if post.author:
+        author = get_or_create_user_by_name(db, post.author)
+        post_data["author_id"] = author.id
+    elif not post.author_id:
+        # Se não foi passado nem string nem ID, usar o user_id da sessão
+        post_data["author_id"] = user_id
+
+    # Resolver categoria: se foi passada como string, buscar/criar
+    if post.category:
+        category = get_or_create_category_by_name(db, post.category)
+        post_data["category_id"] = category.id
 
     db_post = Post(**post_data)
     db.add(db_post)
@@ -75,8 +90,18 @@ def update_post(db: Session, post_id: int, post: PostUpdate, user_id: int) -> Po
     if not db_post:
         return None
 
-    update_data = post.model_dump(exclude_unset=True, exclude={"tag_ids"})
+    update_data = post.model_dump(exclude_unset=True, exclude={"tag_ids", "author", "category"})
     changes = {}
+
+    # Resolver autor: se foi passado como string, buscar/criar
+    if post.author:
+        author = get_or_create_user_by_name(db, post.author)
+        update_data["author_id"] = author.id
+
+    # Resolver categoria: se foi passada como string, buscar/criar
+    if post.category:
+        category = get_or_create_category_by_name(db, post.category)
+        update_data["category_id"] = category.id
 
     for key, value in update_data.items():
         if hasattr(db_post, key):

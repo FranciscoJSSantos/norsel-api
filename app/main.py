@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import posts, categories, tags, users, comments
+from app.routers import posts, categories, tags, users, comments, servicos, projetos, clientes, upload
 
 app = FastAPI(
     title="Blog API",
@@ -24,6 +24,10 @@ app.include_router(categories.router)
 app.include_router(tags.router)
 app.include_router(users.router)
 app.include_router(comments.router)
+app.include_router(servicos.router)
+app.include_router(projetos.router)
+app.include_router(clientes.router)
+app.include_router(upload.router)
 
 
 @app.get("/")

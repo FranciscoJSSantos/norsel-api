@@ -40,7 +40,7 @@ def read_post_by_slug(slug: str, db: Session = Depends(get_db)):
 @router.post("/", response_model=schemas.Post, status_code=status.HTTP_201_CREATED)
 def create_post(post: schemas.PostCreate, db: Session = Depends(get_db)):
     # In production, get user_id from authentication token
-    user_id = post.author_id
+    user_id = 1
     return crud.create_post(db=db, post=post, user_id=user_id)
 
 

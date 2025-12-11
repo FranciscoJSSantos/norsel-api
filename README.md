@@ -32,7 +32,7 @@ A forma mais rápida de executar a aplicação com PostgreSQL:
 ```bash
 # 1. Clone o repositório
 git clone <repo-url>
-cd norsel-blog-api
+cd norsel-api
 
 # 2. Inicie os containers
 docker-compose up -d
