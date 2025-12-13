@@ -13,6 +13,16 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     return db.query(User).filter(User.email == email).first()
 
 
+def get_user_by_email_or_name(db: Session, identifier: str) -> User | None:
+    """
+    Busca usuário por email OU nome.
+    Útil para login com flexibilidade.
+    """
+    return db.query(User).filter(
+        (User.email == identifier) | (User.name == identifier)
+    ).first()
+
+
 def get_users(db: Session, skip: int = 0, limit: int = 100) -> List[User]:
     return db.query(User).offset(skip).limit(limit).all()
 
